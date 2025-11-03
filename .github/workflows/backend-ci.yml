@@ -1,0 +1,97 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend-ci.yml'
+  pull_request:
+    branches: [ main ]
+    types: [ opened, synchronize, reopened ]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend-ci.yml'
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: ./backend
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+    
+    - name: Set up Python 3.12
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    
+    - name: Install PDM
+      run: |
+        pip install pdm
+    
+    - name: Install dependencies
+      run: |
+        pdm install
+    
+    - name: Check code formatting with black
+      run: |
+        pdm run pip install black
+        pdm run black --check .
+      continue-on-error: true
+    
+    - name: Lint with flake8
+      run: |
+        pdm run pip install flake8
+        pdm run flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+        pdm run flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+      continue-on-error: true
+
+  security:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Python 3.12
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    
+    - name: Install PDM
+      run: |
+        pip install pdm
+    
+    - name: Check for security vulnerabilities
+      run: |
+        pdm run pip install safety
+        pdm run safety check --json || true
+
+  build:
+    runs-on: ubuntu-latest
+    needs: [lint, security]
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Python 3.12
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    
+    - name: Install PDM
+      run: |
+        pip install pdm
+    
+    - name: Install dependencies
+      run: |
+        pdm install
+    
+    - name: Verify application imports
+      run: |
+        pdm run python -c "from app import create_app; print('Application imports successful')"

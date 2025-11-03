@@ -1,0 +1,38 @@
+[project]
+name = "backend"
+version = "0.1.0"
+description = "Default template for PDM package"
+authors = [
+    {name = "Jacob Juhyung Lee", email = "jacob.juhyung.lee@gmail.com"},
+]
+dependencies = [
+    "requests==2.*",
+    "Flask==3.*",
+    "Flask-SQLAlchemy==3.*",
+    "psycopg2-binary==2.*",
+    "python-dotenv==1.*",
+    "SQLAlchemy==2.*",
+    "pydantic==2.*",
+    "typing-extensions==4.*",
+    # LangChain + RAG (controller agent + tools)
+    "langchain>=0.2",
+    "langchain-community>=0.2",
+    "langchain-openai>=0.2",
+    # OpenAI API client
+    "openai>=1.44",
+    "tiktoken>=0.12.0",
+    # Use FAISS for local vector store (can switch to Chroma)
+    "faiss-cpu>=1.7.4; platform_system != 'Windows'",
+]
+requires-python = "==3.12.*"
+readme = "README.md"
+license = {text = "MIT"}
+
+
+[tool.pdm]
+distribution = false
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4.2",
+]

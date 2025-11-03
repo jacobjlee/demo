@@ -1,0 +1,98 @@
+{
+  "family": "aioutfit-backend-task",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "256",
+  "memory": "512",
+  "executionRoleArn": "arn:aws:iam::394154385570:role/aioutfit-ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::394154385570:role/aioutfit-ecsTaskRole",
+  "containerDefinitions": [
+    {
+      "name": "aioutfit-backend",
+      "image": "394154385570.dkr.ecr.ap-southeast-2.amazonaws.com/aioutfit-backend:latest",
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 5000,
+          "protocol": "tcp"
+        }
+      ],
+      "secrets": [
+        {
+          "name": "DB_USER",
+          "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:394154385570:secret:aioutfit/database-QE7mC2:DB_USER::"
+        },
+        {
+          "name": "DB_PASS",
+          "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:394154385570:secret:aioutfit/database-QE7mC2:DB_PASS::"
+        },
+        {
+          "name": "DB_HOST",
+          "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:394154385570:secret:aioutfit/database-QE7mC2:DB_HOST::"
+        },
+        {
+          "name": "DB_PORT",
+          "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:394154385570:secret:aioutfit/database-QE7mC2:DB_PORT::"
+        },
+        {
+          "name": "DB_NAME",
+          "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:394154385570:secret:aioutfit/database-QE7mC2:DB_NAME::"
+        },
+        {
+          "name": "AGENT_ENABLED",
+          "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:394154385570:secret:aioutfit/agent-GJ6bh6:AGENT_ENABLED::"
+        },
+        {
+          "name": "AGENT_VIRTUAL_ITEMS",
+          "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:394154385570:secret:aioutfit/agent-GJ6bh6:AGENT_VIRTUAL_ITEMS::"
+        },
+        {
+          "name": "AGENT_DEBUG",
+          "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:394154385570:secret:aioutfit/agent-GJ6bh6:AGENT_DEBUG::"
+        },
+        {
+          "name": "OPENAI_API_KEY",
+          "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:394154385570:secret:aioutfit/agent-GJ6bh6:OPENAI_API_KEY::"
+        },
+        {
+          "name": "GENERATE_OUTFIT_IMAGES",
+          "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:394154385570:secret:aioutfit/agent-GJ6bh6:GENERATE_OUTFIT_IMAGES::"
+        },
+        {
+          "name": "DISABLE_CONSTRAINTS",
+          "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:394154385570:secret:aioutfit/agent-GJ6bh6:DISABLE_CONSTRAINTS::"
+        },
+        {
+          "name": "WEATHER_API_KEY",
+          "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:394154385570:secret:aioutfit/agent-GJ6bh6:WEATHER_API_KEY::"
+        },
+        {
+          "name": "WEATHER_AI_ENHANCED",
+          "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:394154385570:secret:aioutfit/agent-GJ6bh6:WEATHER_AI_ENHANCED::"
+        },
+        {
+          "name": "PACKING_AI_ENHANCED",
+          "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:394154385570:secret:aioutfit/agent-GJ6bh6:PACKING_AI_ENHANCED::"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/aioutfit-backend",
+          "awslogs-region": "ap-southeast-2",
+          "awslogs-stream-prefix": "ecs"
+        }
+      },
+      "healthCheck": {
+        "command": [
+          "CMD-SHELL",
+          "curl -f http://localhost:5000/health || exit 1"
+        ],
+        "interval": 30,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 60
+      }
+    }
+  ]
+}
